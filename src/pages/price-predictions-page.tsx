@@ -137,35 +137,20 @@ function extractPredictedPrice(result: Record<string, unknown>): number | null {
   ]);
 }
 
-function extractPriceRange(
-  result: Record<string, unknown>,
-): { min: number; max: number } | null {
-  const possibleObjects = ["range", "price_range", "bounds", "interval"];
-
-  for (const key of possibleObjects) {
-    const value = result[key];
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      continue;
-    }
-
-    const row = value as Record<string, unknown>;
-    const min = getNumericValue(row, ["min", "low", "lower", "from"]);
-    const max = getNumericValue(row, ["max", "high", "upper", "to"]);
-
-    if (min !== null && max !== null) {
-      return { min, max };
-    }
-  }
-
-  return null;
-}
-
 function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+function extractPerCaratPrice(result: Record<string, unknown>): number | null {
+  return getNumericValue(result, [
+    "predicted_per_carat_price",
+    "per_carat_price",
+    "price_per_carat",
+  ]);
 }
 
 export function PricePredictionsPage() {
@@ -192,8 +177,8 @@ export function PricePredictionsPage() {
     () => (result ? extractPredictedPrice(result) : null),
     [result],
   );
-  const priceRange = useMemo(
-    () => (result ? extractPriceRange(result) : null),
+  const predictedPerCaratPrice = useMemo(
+    () => (result ? extractPerCaratPrice(result) : null),
     [result],
   );
 
@@ -557,25 +542,23 @@ export function PricePredictionsPage() {
                       </p>
                     </div>
 
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-lg border bg-muted/30 p-4">
                       <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Expected range
+                        Price per carat
                       </p>
-                      <p className="mt-1 text-base font-medium">
-                        {priceRange
-                          ? `${formatUsd(priceRange.min)} - ${formatUsd(
-                              priceRange.max,
-                            )}`
+                      <p className="mt-1 text-2xl font-semibold text-primary">
+                        {predictedPerCaratPrice !== null
+                          ? formatUsd(predictedPerCaratPrice)
                           : "Unavailable"}
                       </p>
                     </div>
                   </div>
 
                   <div className="rounded-lg border bg-muted/30 p-4">
-                    <p className="text-sm font-medium">Raw API response</p>
-                    <pre className="mt-2 overflow-x-auto text-xs text-muted-foreground">
-                      {JSON.stringify(result, null, 2)}
-                    </pre>
+                    <p className="text-xs text-muted-foreground">
+                      This estimate is for guidance only and may vary based on
+                      certification, market timing, and buyer demand.
+                    </p>
                   </div>
                 </>
               )}
