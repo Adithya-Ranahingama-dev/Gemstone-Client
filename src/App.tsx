@@ -1,13 +1,20 @@
-import { Footer } from '@/components/layout/Footer'
-import { Navbar } from '@/components/layout/Navbar'
-import { HomePage } from '@/pages/HomePage'
+import { Footer, Navbar } from '@/components/layout'
+import { Toaster } from '@/components/ui'
+import { HomePage, SignInPage, SignUpPage } from '@/pages'
+import { Route, Routes } from 'react-router-dom'
 
 function App() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <HomePage />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
       <Footer />
+      <Toaster richColors />
     </div>
   )
 }

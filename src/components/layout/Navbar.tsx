@@ -1,4 +1,5 @@
 import { Gem, Menu } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui'
 import {
@@ -16,18 +17,18 @@ const links = [
 ]
 
 const authLinks = [
-  { label: 'Sign In', href: '#', variant: 'ghost' as const },
-  { label: 'Sign Up', href: '#', variant: 'default' as const },
+  { label: 'Sign In', to: '/sign-in', variant: 'ghost' as const },
+  { label: 'Sign Up', to: '/sign-up', variant: 'default' as const },
 ]
 
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/70">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#" className="inline-flex items-center gap-2 text-sm font-semibold">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold">
           <Gem className="size-4" />
           Gemstone Vision
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-2 md:flex">
           {links.map((link) => (
@@ -40,7 +41,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           {authLinks.map((link) => (
             <Button key={link.label} variant={link.variant} asChild>
-              <a href={link.href}>{link.label}</a>
+              <Link to={link.to}>{link.label}</Link>
             </Button>
           ))}
         </div>
@@ -72,7 +73,7 @@ export function Navbar() {
               <div className="mt-6 space-y-2 border-t pt-6">
                 {authLinks.map((link) => (
                   <Button key={link.label} variant={link.variant} className="w-full" asChild>
-                    <a href={link.href}>{link.label}</a>
+                    <Link to={link.to}>{link.label}</Link>
                   </Button>
                 ))}
               </div>
