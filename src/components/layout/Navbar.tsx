@@ -23,7 +23,7 @@ import {
 
 const links = [
   { label: "Identify Gems", to: "/identify-gems" },
-  { label: "Price Predictor", to: "/" },
+  { label: "Price Predictor", to: "/price-predictions" },
 ];
 
 const authLinks = [
