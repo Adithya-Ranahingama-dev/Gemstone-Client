@@ -10,6 +10,14 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.
 type SignInResponse = {
   access_token?: string
   token?: string
+  email?: string
+  first_name?: string
+  last_name?: string
+  user?: {
+    email?: string
+    first_name?: string
+    last_name?: string
+  }
 }
 
 export async function signUp(payload: SignUpFormValues): Promise<void> {

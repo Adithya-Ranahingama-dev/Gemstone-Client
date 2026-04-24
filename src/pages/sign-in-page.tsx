@@ -32,6 +32,22 @@ export function SignInPage() {
         localStorage.setItem('auth_token', token)
       }
 
+      const resolvedEmail = result?.email ?? result?.user?.email ?? values.email
+      const resolvedFirstName = result?.first_name ?? result?.user?.first_name
+      const resolvedLastName = result?.last_name ?? result?.user?.last_name
+
+      localStorage.setItem('auth_email', resolvedEmail)
+      if (resolvedFirstName) {
+        localStorage.setItem('auth_first_name', resolvedFirstName)
+      } else {
+        localStorage.removeItem('auth_first_name')
+      }
+      if (resolvedLastName) {
+        localStorage.setItem('auth_last_name', resolvedLastName)
+      } else {
+        localStorage.removeItem('auth_last_name')
+      }
+
       toast.success('Signed in successfully.')
       navigate('/')
     } catch (error) {
