@@ -31,6 +31,10 @@ import {
   shapeOptions,
 } from "@/lib/gem-attribute-options";
 import { predictGemPrice } from "@/lib/api/prediction";
+import {
+  type PricePredictionFormValues,
+  pricePredictionSchema,
+} from "@/lib/validation/price-prediction-schema";
 import { cn } from "@/lib/utils";
 
 type SearchableSelectProps = {
@@ -101,11 +105,6 @@ function SearchableSelect({
   );
 }
 
-function toNullableNumber(value: string): number | null {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 function getNumericValue(
   source: Record<string, unknown>,
   keys: string[],
@@ -154,6 +153,10 @@ function extractPerCaratPrice(result: Record<string, unknown>): number | null {
 }
 
 export function PricePredictionsPage() {
+  type PricePredictionFormErrors = Partial<
+    Record<keyof PricePredictionFormValues, string>
+  >;
+
   const [searchParams] = useSearchParams();
   const [gemType, setGemType] = useState(
     () => searchParams.get("gem_type")?.trim() ?? "",
@@ -170,6 +173,7 @@ export function PricePredictionsPage() {
   const [isHeightMissing, setIsHeightMissing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [formErrors, setFormErrors] = useState<PricePredictionFormErrors>({});
 
   const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
 
@@ -190,79 +194,59 @@ export function PricePredictionsPage() {
       return;
     }
 
-    const lengthValue = toNullableNumber(lengthMm);
-    const widthValue = toNullableNumber(widthMm);
-    const weightValue = toNullableNumber(weightCt);
-    const parsedHeightValue = toNullableNumber(heightMm);
-    const heightValue = isHeightMissing ? 0 : parsedHeightValue;
+    const parsed = pricePredictionSchema.safeParse({
+      gemType,
+      color,
+      clarity,
+      origin,
+      lengthMm,
+      widthMm,
+      heightMm,
+      weightCt,
+      shape,
+      enhancements,
+      isHeightMissing,
+    });
 
-    if (lengthValue === null || lengthValue <= 0) {
-      toast.error("Please provide a valid length in mm.");
+    if (!parsed.success) {
+      const nextErrors: PricePredictionFormErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (typeof field !== "string") {
+          continue;
+        }
+
+        const typedField = field as keyof PricePredictionFormValues;
+        if (!nextErrors[typedField]) {
+          nextErrors[typedField] = issue.message;
+        }
+      }
+
+      setFormErrors(nextErrors);
       return;
     }
 
-    if (widthValue === null || widthValue <= 0) {
-      toast.error("Please provide a valid width in mm.");
-      return;
-    }
+    setFormErrors({});
 
-    if (!isHeightMissing && (heightValue === null || heightValue <= 0)) {
-      toast.error("Please provide a valid height in mm.");
-      return;
-    }
+    const values = parsed.data;
+    const safeHeight = values.isHeightMissing ? 0 : (values.heightMm ?? 0);
 
-    if (weightValue === null || weightValue <= 0) {
-      toast.error("Please provide a valid weight in carats.");
-      return;
-    }
-
-    if (!shape.trim()) {
-      toast.error("Please provide the gemstone shape.");
-      return;
-    }
-
-    if (!enhancements.trim()) {
-      toast.error("Please provide enhancements information.");
-      return;
-    }
-
-    if (!gemType.trim()) {
-      toast.error("Please provide gem type.");
-      return;
-    }
-
-    if (!color.trim()) {
-      toast.error("Please provide color.");
-      return;
-    }
-
-    if (!clarity.trim()) {
-      toast.error("Please provide clarity.");
-      return;
-    }
-
-    if (!origin.trim()) {
-      toast.error("Please provide origin.");
-      return;
-    }
-
-    const safeHeight = heightValue ?? 0;
     const payload: Record<string, unknown> = {
-      gem_type: gemType.trim(),
-      color: color.trim(),
-      clarity: clarity.trim(),
-      origin: origin.trim(),
-      length_mm: lengthValue,
-      width_mm: widthValue,
+      gem_type: values.gemType,
+      color: values.color,
+      clarity: values.clarity,
+      origin: values.origin,
+      length_mm: values.lengthMm,
+      width_mm: values.widthMm,
       height_mm: safeHeight,
-      weight_ct: weightValue,
-      est_volume_mm3: lengthValue * widthValue * safeHeight,
-      lw_ratio: widthValue > 0 ? lengthValue / widthValue : 0,
-      lh_ratio: safeHeight > 0 ? lengthValue / safeHeight : 0,
-      wh_ratio: safeHeight > 0 ? widthValue / safeHeight : 0,
-      is_height_missing: isHeightMissing,
-      shape: shape.trim(),
-      enhancements: enhancements.trim(),
+      weight_ct: values.weightCt,
+      est_volume_mm3: values.lengthMm * values.widthMm * safeHeight,
+      lw_ratio: values.widthMm > 0 ? values.lengthMm / values.widthMm : 0,
+      lh_ratio: safeHeight > 0 ? values.lengthMm / safeHeight : 0,
+      wh_ratio: safeHeight > 0 ? values.widthMm / safeHeight : 0,
+      is_height_missing: values.isHeightMissing,
+      shape: values.shape,
+      enhancements: values.enhancements,
     };
 
     setIsSubmitting(true);
@@ -295,6 +279,7 @@ export function PricePredictionsPage() {
     setEnhancements("");
     setIsHeightMissing(false);
     setResult(null);
+    setFormErrors({});
   };
 
   return (
@@ -344,52 +329,96 @@ export function PricePredictionsPage() {
                     <Label htmlFor="gem-type">Gem Type</Label>
                     <SearchableSelect
                       value={gemType}
-                      onChange={setGemType}
+                      onChange={(value) => {
+                        setGemType(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          gemType: undefined,
+                        }));
+                      }}
                       options={gemTypeOptions}
                       placeholder="Select gem type"
                       searchPlaceholder="Search gem type..."
                       emptyText="No gem type found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.gemType && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.gemType}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="color">Color</Label>
                     <SearchableSelect
                       value={color}
-                      onChange={setColor}
+                      onChange={(value) => {
+                        setColor(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          color: undefined,
+                        }));
+                      }}
                       options={colorOptions}
                       placeholder="Select color"
                       searchPlaceholder="Search color..."
                       emptyText="No color found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.color && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.color}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="clarity">Clarity</Label>
                     <SearchableSelect
                       value={clarity}
-                      onChange={setClarity}
+                      onChange={(value) => {
+                        setClarity(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          clarity: undefined,
+                        }));
+                      }}
                       options={clarityOptions}
                       placeholder="Select clarity"
                       searchPlaceholder="Search clarity..."
                       emptyText="No clarity found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.clarity && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.clarity}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="origin">Origin</Label>
                     <SearchableSelect
                       value={origin}
-                      onChange={setOrigin}
+                      onChange={(value) => {
+                        setOrigin(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          origin: undefined,
+                        }));
+                      }}
                       options={originOptions}
                       placeholder="Select origin"
                       searchPlaceholder="Search origin..."
                       emptyText="No origin found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.origin && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.origin}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -401,8 +430,19 @@ export function PricePredictionsPage() {
                       step="0.01"
                       placeholder="e.g., 8.10"
                       value={lengthMm}
-                      onChange={(event) => setLengthMm(event.target.value)}
+                      onChange={(event) => {
+                        setLengthMm(event.target.value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          lengthMm: undefined,
+                        }));
+                      }}
                     />
+                    {formErrors.lengthMm && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.lengthMm}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -414,8 +454,19 @@ export function PricePredictionsPage() {
                       step="0.01"
                       placeholder="e.g., 6.30"
                       value={widthMm}
-                      onChange={(event) => setWidthMm(event.target.value)}
+                      onChange={(event) => {
+                        setWidthMm(event.target.value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          widthMm: undefined,
+                        }));
+                      }}
                     />
+                    {formErrors.widthMm && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.widthMm}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -427,9 +478,20 @@ export function PricePredictionsPage() {
                       step="0.01"
                       placeholder="e.g., 4.20"
                       value={heightMm}
-                      onChange={(event) => setHeightMm(event.target.value)}
+                      onChange={(event) => {
+                        setHeightMm(event.target.value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          heightMm: undefined,
+                        }));
+                      }}
                       disabled={isHeightMissing}
                     />
+                    {formErrors.heightMm && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.heightMm}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -441,34 +503,67 @@ export function PricePredictionsPage() {
                       step="0.01"
                       placeholder="e.g., 1.35"
                       value={weightCt}
-                      onChange={(event) => setWeightCt(event.target.value)}
+                      onChange={(event) => {
+                        setWeightCt(event.target.value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          weightCt: undefined,
+                        }));
+                      }}
                     />
+                    {formErrors.weightCt && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.weightCt}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="shape">Shape</Label>
                     <SearchableSelect
                       value={shape}
-                      onChange={setShape}
+                      onChange={(value) => {
+                        setShape(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          shape: undefined,
+                        }));
+                      }}
                       options={shapeOptions}
                       placeholder="Select shape"
                       searchPlaceholder="Search shape..."
                       emptyText="No shape found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.shape && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.shape}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="enhancements">Enhancements</Label>
                     <SearchableSelect
                       value={enhancements}
-                      onChange={setEnhancements}
+                      onChange={(value) => {
+                        setEnhancements(value);
+                        setFormErrors((previous) => ({
+                          ...previous,
+                          enhancements: undefined,
+                        }));
+                      }}
                       options={enhancementOptions}
                       placeholder="Select enhancements"
                       searchPlaceholder="Search enhancements..."
                       emptyText="No enhancement found."
                       disabled={isSubmitting}
                     />
+                    {formErrors.enhancements && (
+                      <p className="text-sm text-destructive">
+                        {formErrors.enhancements}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -483,6 +578,11 @@ export function PricePredictionsPage() {
                       if (checked) {
                         setHeightMm("");
                       }
+                      setFormErrors((previous) => ({
+                        ...previous,
+                        isHeightMissing: undefined,
+                        heightMm: undefined,
+                      }));
                     }}
                   />
                   <Label htmlFor="is-height-missing" className="text-sm">

@@ -12,6 +12,10 @@ import {
   Label,
 } from "@/components/ui";
 import { predictGemClass } from "@/lib/api/prediction";
+import {
+  type IdentifyGemsFormValues,
+  identifyGemsSchema,
+} from "@/lib/validation/identify-gems-schema";
 import { Link, useNavigate } from "react-router-dom";
 
 type RankedPrediction = {
@@ -110,12 +114,17 @@ function extractRankedPredictions(
 }
 
 export function IdentifyGemsPage() {
+  type IdentifyGemsFormErrors = Partial<
+    Record<keyof IdentifyGemsFormValues, string>
+  >;
+
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [topk, setTopk] = useState<number>(5);
   const [fileInputKey, setFileInputKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [formErrors, setFormErrors] = useState<IdentifyGemsFormErrors>({});
   const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
 
   const previewUrl = useMemo(() => {
@@ -182,15 +191,31 @@ export function IdentifyGemsPage() {
       return;
     }
 
-    if (!file) {
-      toast.error("Please choose an image before identifying.");
+    const parsed = identifyGemsSchema.safeParse({ file, topk });
+    if (!parsed.success) {
+      const nextErrors: IdentifyGemsFormErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (typeof field !== "string") {
+          continue;
+        }
+
+        const typedField = field as keyof IdentifyGemsFormValues;
+        if (!nextErrors[typedField]) {
+          nextErrors[typedField] = issue.message;
+        }
+      }
+
+      setFormErrors(nextErrors);
       return;
     }
+
+    setFormErrors({});
 
     setIsSubmitting(true);
 
     try {
-      const response = await predictGemClass({ file, topk });
+      const response = await predictGemClass(parsed.data);
       setResult(response);
       toast.success("Gem identified successfully.");
     } catch (error) {
@@ -208,6 +233,7 @@ export function IdentifyGemsPage() {
     setFile(null);
     setTopk(5);
     setResult(null);
+    setFormErrors({});
     setFileInputKey((prev) => prev + 1);
   };
 
@@ -267,8 +293,17 @@ export function IdentifyGemsPage() {
                       const selectedFile = event.target.files?.[0] ?? null;
                       setFile(selectedFile);
                       setResult(null);
+                      setFormErrors((previous) => ({
+                        ...previous,
+                        file: undefined,
+                      }));
                     }}
                   />
+                  {formErrors.file && (
+                    <p className="text-sm text-destructive">
+                      {formErrors.file}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     Use a clear, centered gem image for stronger predictions.
                   </p>
@@ -289,8 +324,17 @@ export function IdentifyGemsPage() {
                       }
 
                       setTopk(Math.max(1, Math.min(10, next)));
+                      setFormErrors((previous) => ({
+                        ...previous,
+                        topk: undefined,
+                      }));
                     }}
                   />
+                  {formErrors.topk && (
+                    <p className="text-sm text-destructive">
+                      {formErrors.topk}
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     Choose from 1 to 10 possible classes.
                   </p>
