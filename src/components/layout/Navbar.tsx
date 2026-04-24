@@ -1,5 +1,5 @@
-import { Gem, LogOut, Menu } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Gem, LogOut, Menu } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Avatar,
@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui'
+} from "@/components/ui";
 import {
   Sheet,
   SheetContent,
@@ -19,41 +19,47 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet'
+} from "@/components/ui/sheet";
 
 const links = [
-  { label: 'Identify Gems', href: '#' },
-  { label: 'Price Predictor', href: '#' },
-]
+  { label: "Identify Gems", to: "/identify-gems" },
+  { label: "Price Predictor", to: "/" },
+];
 
 const authLinks = [
-  { label: 'Sign In', to: '/sign-in', variant: 'ghost' as const },
-  { label: 'Sign Up', to: '/sign-up', variant: 'default' as const },
-]
+  { label: "Sign In", to: "/sign-in", variant: "ghost" as const },
+  { label: "Sign Up", to: "/sign-up", variant: "default" as const },
+];
 
 export function Navbar() {
-  const navigate = useNavigate()
-  const isAuthenticated = Boolean(localStorage.getItem('auth_token'))
-  const email = localStorage.getItem('auth_email')
-  const firstName = localStorage.getItem('auth_first_name')?.trim() ?? ''
-  const lastName = localStorage.getItem('auth_last_name')?.trim() ?? ''
-  const fullName = [firstName, lastName].filter(Boolean).join(' ') || 'Gemstone User'
-  const displayEmail = email ?? 'No email available'
-  const nameInitials = `${firstName.slice(0, 1)}${lastName.slice(0, 1)}`.toUpperCase()
-  const avatarFallback = nameInitials || (email ? email.slice(0, 2).toUpperCase() : 'GV')
+  const navigate = useNavigate();
+  const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
+  const email = localStorage.getItem("auth_email");
+  const firstName = localStorage.getItem("auth_first_name")?.trim() ?? "";
+  const lastName = localStorage.getItem("auth_last_name")?.trim() ?? "";
+  const fullName =
+    [firstName, lastName].filter(Boolean).join(" ") || "Gemstone User";
+  const displayEmail = email ?? "No email available";
+  const nameInitials =
+    `${firstName.slice(0, 1)}${lastName.slice(0, 1)}`.toUpperCase();
+  const avatarFallback =
+    nameInitials || (email ? email.slice(0, 2).toUpperCase() : "GV");
 
   const handleLogout = () => {
-    localStorage.removeItem('auth_token')
-    localStorage.removeItem('auth_email')
-    localStorage.removeItem('auth_first_name')
-    localStorage.removeItem('auth_last_name')
-    navigate('/sign-in')
-  }
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("auth_email");
+    localStorage.removeItem("auth_first_name");
+    localStorage.removeItem("auth_last_name");
+    navigate("/sign-in");
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/70">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold"
+        >
           <Gem className="size-4" />
           Gemstone Vision
         </Link>
@@ -61,7 +67,7 @@ export function Navbar() {
         <nav className="hidden items-center gap-2 md:flex">
           {links.map((link) => (
             <Button key={link.label} variant="ghost" asChild>
-              <a href={link.href}>{link.label}</a>
+              <Link to={link.to}>{link.label}</Link>
             </Button>
           ))}
         </nav>
@@ -80,7 +86,12 @@ export function Navbar() {
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account options">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full"
+                  aria-label="Account options"
+                >
                   <Avatar className="size-8">
                     <AvatarFallback>{avatarFallback}</AvatarFallback>
                   </Avatar>
@@ -89,7 +100,9 @@ export function Navbar() {
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel className="space-y-0.5">
                   <p className="text-sm font-medium leading-none">{fullName}</p>
-                  <p className="text-xs font-normal text-muted-foreground">{displayEmail}</p>
+                  <p className="text-xs font-normal text-muted-foreground">
+                    {displayEmail}
+                  </p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
@@ -103,41 +116,57 @@ export function Navbar() {
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Open navigation menu">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Open navigation menu"
+                >
                   <Menu className="size-4" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-72 p-6">
-              <SheetHeader>
-                <SheetTitle className="inline-flex items-center gap-2">
-                  <Gem className="size-4" />
-                  Gemstone Vision
-                </SheetTitle>
-                <SheetDescription>Identify gems and estimate prices from real-world data.</SheetDescription>
-              </SheetHeader>
+                <SheetHeader>
+                  <SheetTitle className="inline-flex items-center gap-2">
+                    <Gem className="size-4" />
+                    Gemstone Vision
+                  </SheetTitle>
+                  <SheetDescription>
+                    Identify gems and estimate prices from real-world data.
+                  </SheetDescription>
+                </SheetHeader>
 
-              <nav className="mt-6 flex flex-col gap-2">
-                {links.map((link) => (
-                  <Button key={link.label} variant="ghost" className="justify-start" asChild>
-                    <a href={link.href}>{link.label}</a>
-                  </Button>
-                ))}
-              </nav>
-
-              {!isAuthenticated && (
-                <div className="mt-6 space-y-2 border-t pt-6">
-                  {authLinks.map((link) => (
-                    <Button key={link.label} variant={link.variant} className="w-full" asChild>
+                <nav className="mt-6 flex flex-col gap-2">
+                  {links.map((link) => (
+                    <Button
+                      key={link.label}
+                      variant="ghost"
+                      className="justify-start"
+                      asChild
+                    >
                       <Link to={link.to}>{link.label}</Link>
                     </Button>
                   ))}
-                </div>
-              )}
-            </SheetContent>
-          </Sheet>
+                </nav>
+
+                {!isAuthenticated && (
+                  <div className="mt-6 space-y-2 border-t pt-6">
+                    {authLinks.map((link) => (
+                      <Button
+                        key={link.label}
+                        variant={link.variant}
+                        className="w-full"
+                        asChild
+                      >
+                        <Link to={link.to}>{link.label}</Link>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </div>
     </header>
-  )
+  );
 }

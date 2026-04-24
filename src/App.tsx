@@ -1,7 +1,7 @@
-import { Footer, Navbar } from '@/components/layout'
-import { Toaster } from '@/components/ui'
-import { HomePage, SignInPage, SignUpPage } from '@/pages'
-import { Route, Routes } from 'react-router-dom'
+import { Footer, Navbar } from "@/components/layout";
+import { Toaster } from "@/components/ui";
+import { HomePage, IdentifyGemsPage, SignInPage, SignUpPage } from "@/pages";
+import { Route, Routes } from "react-router-dom";
 
 function App() {
   return (
@@ -9,6 +9,7 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/identify-gems" element={<IdentifyGemsPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="*" element={<HomePage />} />
@@ -16,7 +17,7 @@ function App() {
       <Footer />
       <Toaster richColors={false} />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
