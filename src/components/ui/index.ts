@@ -1,6 +1,13 @@
-export { Button, buttonVariants } from './button'
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent } from './card'
-export { Avatar, AvatarImage, AvatarFallback } from './avatar'
+export { Button, buttonVariants } from "./button";
+export {
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "./card";
+export { Avatar, AvatarImage, AvatarFallback } from "./avatar";
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -14,10 +21,26 @@ export {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
-} from './dropdown-menu'
-export { Input } from './input'
-export { Label } from './label'
-export { Toaster } from './sonner'
+} from "./dropdown-menu";
+export { Input } from "./input";
+export { Label } from "./label";
+export {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandSeparator,
+  CommandShortcut,
+} from "./command";
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+} from "./popover";
+export { Toaster } from "./sonner";
 export {
   Sheet,
   SheetPortal,
@@ -29,4 +52,4 @@ export {
   SheetFooter,
   SheetTitle,
   SheetDescription,
-} from './sheet'
+} from "./sheet";

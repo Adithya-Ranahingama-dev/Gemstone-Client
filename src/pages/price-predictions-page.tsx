@@ -1,6 +1,7 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { Check, ChevronsUpDown } from "lucide-react";
 
 import {
   Button,
@@ -9,10 +10,96 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Input,
   Label,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Input,
 } from "@/components/ui";
+import {
+  clarityOptions,
+  colorOptions,
+  enhancementOptions,
+  gemTypeOptions,
+  originOptions,
+  shapeOptions,
+} from "@/lib/gem-attribute-options";
 import { predictGemPrice } from "@/lib/api/prediction";
+import { cn } from "@/lib/utils";
+
+type SearchableSelectProps = {
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly string[];
+  placeholder: string;
+  searchPlaceholder: string;
+  emptyText: string;
+  disabled?: boolean;
+};
+
+function SearchableSelect({
+  value,
+  onChange,
+  options,
+  placeholder,
+  searchPlaceholder,
+  emptyText,
+  disabled = false,
+}: SearchableSelectProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between"
+          disabled={disabled}
+        >
+          <span className="truncate text-left">{value || placeholder}</span>
+          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+        <Command>
+          <CommandInput placeholder={searchPlaceholder} />
+          <CommandList>
+            <CommandEmpty>{emptyText}</CommandEmpty>
+            <CommandGroup>
+              {options.map((option) => (
+                <CommandItem
+                  key={option}
+                  value={option}
+                  onSelect={() => {
+                    onChange(option);
+                    setOpen(false);
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 size-4",
+                      value === option ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                  {option}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 function toNullableNumber(value: string): number | null {
   const parsed = Number(value);
@@ -269,41 +356,53 @@ export function PricePredictionsPage() {
               <form className="space-y-4" onSubmit={handleSubmit} noValidate>
                 <div className="space-y-2">
                   <Label htmlFor="gem-type">Gem Type</Label>
-                  <Input
-                    id="gem-type"
-                    placeholder="e.g., Sapphire"
+                  <SearchableSelect
                     value={gemType}
-                    onChange={(event) => setGemType(event.target.value)}
+                    onChange={setGemType}
+                    options={gemTypeOptions}
+                    placeholder="Select gem type"
+                    searchPlaceholder="Search gem type..."
+                    emptyText="No gem type found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="color">Color</Label>
-                  <Input
-                    id="color"
-                    placeholder="e.g., Royal Blue"
+                  <SearchableSelect
                     value={color}
-                    onChange={(event) => setColor(event.target.value)}
+                    onChange={setColor}
+                    options={colorOptions}
+                    placeholder="Select color"
+                    searchPlaceholder="Search color..."
+                    emptyText="No color found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="clarity">Clarity</Label>
-                  <Input
-                    id="clarity"
-                    placeholder="e.g., VS1"
+                  <SearchableSelect
                     value={clarity}
-                    onChange={(event) => setClarity(event.target.value)}
+                    onChange={setClarity}
+                    options={clarityOptions}
+                    placeholder="Select clarity"
+                    searchPlaceholder="Search clarity..."
+                    emptyText="No clarity found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="origin">Origin</Label>
-                  <Input
-                    id="origin"
-                    placeholder="e.g., Sri Lanka"
+                  <SearchableSelect
                     value={origin}
-                    onChange={(event) => setOrigin(event.target.value)}
+                    onChange={setOrigin}
+                    options={originOptions}
+                    placeholder="Select origin"
+                    searchPlaceholder="Search origin..."
+                    emptyText="No origin found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
@@ -362,21 +461,27 @@ export function PricePredictionsPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="shape">Shape</Label>
-                  <Input
-                    id="shape"
-                    placeholder="e.g., Oval"
+                  <SearchableSelect
                     value={shape}
-                    onChange={(event) => setShape(event.target.value)}
+                    onChange={setShape}
+                    options={shapeOptions}
+                    placeholder="Select shape"
+                    searchPlaceholder="Search shape..."
+                    emptyText="No shape found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="enhancements">Enhancements</Label>
-                  <Input
-                    id="enhancements"
-                    placeholder="e.g., Heat-treated"
+                  <SearchableSelect
                     value={enhancements}
-                    onChange={(event) => setEnhancements(event.target.value)}
+                    onChange={setEnhancements}
+                    options={enhancementOptions}
+                    placeholder="Select enhancements"
+                    searchPlaceholder="Search enhancements..."
+                    emptyText="No enhancement found."
+                    disabled={isSubmitting}
                   />
                 </div>
 
