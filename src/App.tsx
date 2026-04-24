@@ -14,7 +14,7 @@ function App() {
         <Route path="*" element={<HomePage />} />
       </Routes>
       <Footer />
-      <Toaster richColors />
+      <Toaster richColors={false} />
     </div>
   )
 }
