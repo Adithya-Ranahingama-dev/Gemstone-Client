@@ -328,7 +328,7 @@ export function PricePredictionsPage() {
           </Card>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
+        <div className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Gem Attributes</CardTitle>
@@ -339,135 +339,137 @@ export function PricePredictionsPage() {
 
             <CardContent>
               <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-                <div className="space-y-2">
-                  <Label htmlFor="gem-type">Gem Type</Label>
-                  <SearchableSelect
-                    value={gemType}
-                    onChange={setGemType}
-                    options={gemTypeOptions}
-                    placeholder="Select gem type"
-                    searchPlaceholder="Search gem type..."
-                    emptyText="No gem type found."
-                    disabled={isSubmitting}
-                  />
-                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="gem-type">Gem Type</Label>
+                    <SearchableSelect
+                      value={gemType}
+                      onChange={setGemType}
+                      options={gemTypeOptions}
+                      placeholder="Select gem type"
+                      searchPlaceholder="Search gem type..."
+                      emptyText="No gem type found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="color">Color</Label>
-                  <SearchableSelect
-                    value={color}
-                    onChange={setColor}
-                    options={colorOptions}
-                    placeholder="Select color"
-                    searchPlaceholder="Search color..."
-                    emptyText="No color found."
-                    disabled={isSubmitting}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="color">Color</Label>
+                    <SearchableSelect
+                      value={color}
+                      onChange={setColor}
+                      options={colorOptions}
+                      placeholder="Select color"
+                      searchPlaceholder="Search color..."
+                      emptyText="No color found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="clarity">Clarity</Label>
-                  <SearchableSelect
-                    value={clarity}
-                    onChange={setClarity}
-                    options={clarityOptions}
-                    placeholder="Select clarity"
-                    searchPlaceholder="Search clarity..."
-                    emptyText="No clarity found."
-                    disabled={isSubmitting}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="clarity">Clarity</Label>
+                    <SearchableSelect
+                      value={clarity}
+                      onChange={setClarity}
+                      options={clarityOptions}
+                      placeholder="Select clarity"
+                      searchPlaceholder="Search clarity..."
+                      emptyText="No clarity found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="origin">Origin</Label>
-                  <SearchableSelect
-                    value={origin}
-                    onChange={setOrigin}
-                    options={originOptions}
-                    placeholder="Select origin"
-                    searchPlaceholder="Search origin..."
-                    emptyText="No origin found."
-                    disabled={isSubmitting}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="origin">Origin</Label>
+                    <SearchableSelect
+                      value={origin}
+                      onChange={setOrigin}
+                      options={originOptions}
+                      placeholder="Select origin"
+                      searchPlaceholder="Search origin..."
+                      emptyText="No origin found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="length-mm">Length (mm)</Label>
-                  <Input
-                    id="length-mm"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    placeholder="e.g., 8.10"
-                    value={lengthMm}
-                    onChange={(event) => setLengthMm(event.target.value)}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="length-mm">Length (mm)</Label>
+                    <Input
+                      id="length-mm"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="e.g., 8.10"
+                      value={lengthMm}
+                      onChange={(event) => setLengthMm(event.target.value)}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="width-mm">Width (mm)</Label>
-                  <Input
-                    id="width-mm"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    placeholder="e.g., 6.30"
-                    value={widthMm}
-                    onChange={(event) => setWidthMm(event.target.value)}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="width-mm">Width (mm)</Label>
+                    <Input
+                      id="width-mm"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="e.g., 6.30"
+                      value={widthMm}
+                      onChange={(event) => setWidthMm(event.target.value)}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="height-mm">Height (mm)</Label>
-                  <Input
-                    id="height-mm"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    placeholder="e.g., 4.20"
-                    value={heightMm}
-                    onChange={(event) => setHeightMm(event.target.value)}
-                    disabled={isHeightMissing}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="height-mm">Height (mm)</Label>
+                    <Input
+                      id="height-mm"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="e.g., 4.20"
+                      value={heightMm}
+                      onChange={(event) => setHeightMm(event.target.value)}
+                      disabled={isHeightMissing}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="weight-ct">Weight (ct)</Label>
-                  <Input
-                    id="weight-ct"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    placeholder="e.g., 1.35"
-                    value={weightCt}
-                    onChange={(event) => setWeightCt(event.target.value)}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="weight-ct">Weight (ct)</Label>
+                    <Input
+                      id="weight-ct"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="e.g., 1.35"
+                      value={weightCt}
+                      onChange={(event) => setWeightCt(event.target.value)}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="shape">Shape</Label>
-                  <SearchableSelect
-                    value={shape}
-                    onChange={setShape}
-                    options={shapeOptions}
-                    placeholder="Select shape"
-                    searchPlaceholder="Search shape..."
-                    emptyText="No shape found."
-                    disabled={isSubmitting}
-                  />
-                </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="shape">Shape</Label>
+                    <SearchableSelect
+                      value={shape}
+                      onChange={setShape}
+                      options={shapeOptions}
+                      placeholder="Select shape"
+                      searchPlaceholder="Search shape..."
+                      emptyText="No shape found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="enhancements">Enhancements</Label>
-                  <SearchableSelect
-                    value={enhancements}
-                    onChange={setEnhancements}
-                    options={enhancementOptions}
-                    placeholder="Select enhancements"
-                    searchPlaceholder="Search enhancements..."
-                    emptyText="No enhancement found."
-                    disabled={isSubmitting}
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="enhancements">Enhancements</Label>
+                    <SearchableSelect
+                      value={enhancements}
+                      onChange={setEnhancements}
+                      options={enhancementOptions}
+                      placeholder="Select enhancements"
+                      searchPlaceholder="Search enhancements..."
+                      emptyText="No enhancement found."
+                      disabled={isSubmitting}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-md border p-3">
