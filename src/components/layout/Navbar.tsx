@@ -1,4 +1,4 @@
-import { Gem, History, LogOut, Menu } from "lucide-react";
+import { Gem, History, LayoutDashboard, LogOut, Menu } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -37,6 +37,7 @@ export function Navbar() {
   const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
   const role = localStorage.getItem("auth_role")?.trim().toLowerCase();
   const canViewMyPredictions = role === "user";
+  const canViewAdminDashboard = role === "admin";
   const email = localStorage.getItem("auth_email");
   const firstName = localStorage.getItem("auth_first_name")?.trim() ?? "";
   const lastName = localStorage.getItem("auth_last_name")?.trim() ?? "";
@@ -113,6 +114,14 @@ export function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                {canViewAdminDashboard && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin/dashboard">
+                      <LayoutDashboard className="size-4" />
+                      Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="size-4" />
                   Logout
@@ -154,6 +163,16 @@ export function Navbar() {
                       <Link to={link.to}>{link.label}</Link>
                     </Button>
                   ))}
+                  {canViewMyPredictions && (
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/my-predictions">My Predictions</Link>
+                    </Button>
+                  )}
+                  {canViewAdminDashboard && (
+                    <Button variant="ghost" className="justify-start" asChild>
+                      <Link to="/admin/dashboard">Dashboard</Link>
+                    </Button>
+                  )}
                 </nav>
 
                 {!isAuthenticated && (

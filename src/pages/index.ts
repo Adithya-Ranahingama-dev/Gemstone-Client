@@ -1,3 +1,4 @@
+export { AdminDashboardPage } from "./admin-dashboard-page";
 export { HomePage } from "./home-page";
 export { IdentifyGemsPage } from "./identify-gems-page";
 export { MyPredictionsPage } from "./my-predictions-page";

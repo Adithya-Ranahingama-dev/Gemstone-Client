@@ -2,6 +2,7 @@ import { Footer, Navbar } from "@/components/layout";
 import { Toaster } from "@/components/ui";
 import { clearStoredAuth, getMe, persistUserProfile } from "@/lib/api/auth";
 import {
+  AdminDashboardPage,
   HomePage,
   IdentifyGemsPage,
   MyPredictionsPage,
@@ -25,6 +26,21 @@ function UserOnlyRoute({ children }: UserOnlyRouteProps) {
   }
 
   if (role !== "user") {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AdminOnlyRoute({ children }: UserOnlyRouteProps) {
+  const token = localStorage.getItem("auth_token");
+  const role = localStorage.getItem("auth_role")?.trim().toLowerCase();
+
+  if (!token) {
+    return <Navigate to="/sign-in" replace />;
+  }
+
+  if (role !== "admin") {
     return <Navigate to="/" replace />;
   }
 
@@ -84,6 +100,18 @@ function App() {
             <UserOnlyRoute>
               <MyPredictionsPage />
             </UserOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={<Navigate to="/admin/dashboard" replace />}
+        />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminOnlyRoute>
+              <AdminDashboardPage />
+            </AdminOnlyRoute>
           }
         />
         <Route path="/sign-in" element={<SignInPage />} />

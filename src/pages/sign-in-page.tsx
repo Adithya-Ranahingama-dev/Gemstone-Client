@@ -63,8 +63,13 @@ export function SignInPage() {
         }
       }
 
+      const normalizedRole = localStorage
+        .getItem("auth_role")
+        ?.trim()
+        .toLowerCase();
+
       toast.success("Signed in successfully.");
-      navigate("/");
+      navigate(normalizedRole === "admin" ? "/admin/dashboard" : "/");
     } catch (error) {
       const message =
         error instanceof Error
