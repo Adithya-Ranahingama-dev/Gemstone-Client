@@ -4,12 +4,32 @@ import { clearStoredAuth, getMe, persistUserProfile } from "@/lib/api/auth";
 import {
   HomePage,
   IdentifyGemsPage,
+  MyPredictionsPage,
   PricePredictionsPage,
   SignInPage,
   SignUpPage,
 } from "@/pages";
-import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { type ReactNode, useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+type UserOnlyRouteProps = {
+  children: ReactNode;
+};
+
+function UserOnlyRoute({ children }: UserOnlyRouteProps) {
+  const token = localStorage.getItem("auth_token");
+  const role = localStorage.getItem("auth_role")?.trim().toLowerCase();
+
+  if (!token) {
+    return <Navigate to="/sign-in" replace />;
+  }
+
+  if (role !== "user") {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
 
 function App() {
   const [, setAuthRefreshTick] = useState(0);
@@ -58,6 +78,14 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/identify-gems" element={<IdentifyGemsPage />} />
         <Route path="/price-predictions" element={<PricePredictionsPage />} />
+        <Route
+          path="/my-predictions"
+          element={
+            <UserOnlyRoute>
+              <MyPredictionsPage />
+            </UserOnlyRoute>
+          }
+        />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="*" element={<HomePage />} />

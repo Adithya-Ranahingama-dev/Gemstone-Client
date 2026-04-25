@@ -11,10 +11,12 @@ const API_BASE_URL =
 type SignInResponse = {
   access_token?: string;
   token?: string;
+  role?: string;
   email?: string;
   first_name?: string;
   last_name?: string;
   user?: {
+    role?: string;
     email?: string;
     first_name?: string;
     last_name?: string;
@@ -22,10 +24,12 @@ type SignInResponse = {
 };
 
 export type MeResponse = {
+  role?: string;
   email?: string;
   first_name?: string;
   last_name?: string;
   user?: {
+    role?: string;
     email?: string;
     first_name?: string;
     last_name?: string;
@@ -34,15 +38,23 @@ export type MeResponse = {
 
 export function clearStoredAuth(): void {
   localStorage.removeItem("auth_token");
+  localStorage.removeItem("auth_role");
   localStorage.removeItem("auth_email");
   localStorage.removeItem("auth_first_name");
   localStorage.removeItem("auth_last_name");
 }
 
 export function persistUserProfile(profile: MeResponse): void {
+  const resolvedRole = profile.role ?? profile.user?.role;
   const resolvedEmail = profile.email ?? profile.user?.email;
   const resolvedFirstName = profile.first_name ?? profile.user?.first_name;
   const resolvedLastName = profile.last_name ?? profile.user?.last_name;
+
+  if (resolvedRole) {
+    localStorage.setItem("auth_role", resolvedRole);
+  } else {
+    localStorage.removeItem("auth_role");
+  }
 
   if (resolvedEmail) {
     localStorage.setItem("auth_email", resolvedEmail);

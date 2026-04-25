@@ -14,7 +14,7 @@ import {
   Input,
   Label,
 } from "@/components/ui";
-import { persistUserProfile, signIn } from "@/lib/api/auth";
+import { getMe, persistUserProfile, signIn } from "@/lib/api/auth";
 import {
   type SignInFormValues,
   signInSchema,
@@ -46,10 +46,22 @@ export function SignInPage() {
       }
 
       persistUserProfile({
+        role: result?.role ?? result?.user?.role,
         email: result?.email ?? result?.user?.email ?? values.email,
         first_name: result?.first_name ?? result?.user?.first_name,
         last_name: result?.last_name ?? result?.user?.last_name,
       });
+
+      if (token && !(result?.role ?? result?.user?.role)) {
+        try {
+          const me = await getMe(token);
+          if (me) {
+            persistUserProfile(me);
+          }
+        } catch {
+          // Keep successful login path; startup checks and guarded routes will handle auth state.
+        }
+      }
 
       toast.success("Signed in successfully.");
       navigate("/");

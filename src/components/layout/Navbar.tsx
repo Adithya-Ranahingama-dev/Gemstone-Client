@@ -1,4 +1,4 @@
-import { Gem, LogOut, Menu } from "lucide-react";
+import { Gem, History, LogOut, Menu } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -35,6 +35,8 @@ const authLinks = [
 export function Navbar() {
   const navigate = useNavigate();
   const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
+  const role = localStorage.getItem("auth_role")?.trim().toLowerCase();
+  const canViewMyPredictions = role === "user";
   const email = localStorage.getItem("auth_email");
   const firstName = localStorage.getItem("auth_first_name")?.trim() ?? "";
   const lastName = localStorage.getItem("auth_last_name")?.trim() ?? "";
@@ -103,6 +105,14 @@ export function Navbar() {
                   </p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {canViewMyPredictions && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/my-predictions">
+                      <History className="size-4" />
+                      My Predictions
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="size-4" />
                   Logout
