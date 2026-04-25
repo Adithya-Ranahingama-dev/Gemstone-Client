@@ -1,5 +1,6 @@
 import { Footer, Navbar } from "@/components/layout";
 import { Toaster } from "@/components/ui";
+import { clearStoredAuth, getMe, persistUserProfile } from "@/lib/api/auth";
 import {
   HomePage,
   IdentifyGemsPage,
@@ -7,9 +8,49 @@ import {
   SignInPage,
   SignUpPage,
 } from "@/pages";
+import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 
 function App() {
+  const [, setAuthRefreshTick] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const checkStoredToken = async () => {
+      const token = localStorage.getItem("auth_token");
+
+      if (!token) {
+        if (isActive) {
+          setAuthRefreshTick((current) => current + 1);
+        }
+        return;
+      }
+
+      try {
+        const me = await getMe(token);
+
+        if (isActive && me) {
+          persistUserProfile(me);
+        }
+      } catch {
+        if (isActive) {
+          clearStoredAuth();
+        }
+      } finally {
+        if (isActive) {
+          setAuthRefreshTick((current) => current + 1);
+        }
+      }
+    };
+
+    void checkStoredToken();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />

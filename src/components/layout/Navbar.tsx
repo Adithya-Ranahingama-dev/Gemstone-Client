@@ -20,6 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { clearStoredAuth } from "@/lib/api/auth";
 
 const links = [
   { label: "Identify Gems", to: "/identify-gems" },
@@ -46,10 +47,7 @@ export function Navbar() {
     nameInitials || (email ? email.slice(0, 2).toUpperCase() : "GV");
 
   const handleLogout = () => {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("auth_email");
-    localStorage.removeItem("auth_first_name");
-    localStorage.removeItem("auth_last_name");
+    clearStoredAuth();
     navigate("/sign-in");
   };
 
