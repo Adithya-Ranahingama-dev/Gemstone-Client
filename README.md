@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# Gemstone Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend web client for a Final Year Project that helps users identify gemstones from images, estimate gemstone prices, and review prediction history, with an analytics dashboard for admins.
 
-Currently, two official plugins are available:
+## Highlights
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- User authentication with role-aware access control (user/admin routes).
+- Gem identification from uploaded images with ranked top-k class predictions.
+- Gem price prediction using structured gem attributes.
+- Personal prediction history with filtering and pagination.
+- Admin analytics dashboard with counts, trends, distributions, and charts.
+- Form validation with clear feedback and toast-based status messages.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript
+- Vite 8
+- React Router 7
+- Tailwind CSS 4
+- Radix UI + shadcn/ui components
+- React Hook Form + Zod validation
+- Recharts (analytics visualizations)
+- Sonner (toast notifications)
 
-## Expanding the ESLint configuration
+## Main Pages
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Home
+- Identify Gems
+- Price Predictions
+- My Predictions (authenticated user)
+- Admin Dashboard (admin only)
+- Sign In / Sign Up
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Project Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+src/
+  components/        Reusable UI and layout components
+  lib/
+    api/             API clients (auth, prediction, user, admin analytics)
+    validation/      Zod schemas for forms
+  pages/             Route-level page components
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Prerequisites
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Node.js 20+ (recommended)
+- npm 10+ (or compatible package manager)
+- Running backend API (default expected at http://127.0.0.1:8000)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Environment Variables
+
+Create a `.env` file in the project root:
+
+```bash
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
+
+If this variable is not set, the app falls back to `http://127.0.0.1:8000`.
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+Open the app at the local URL printed by Vite (usually `http://localhost:5173`).
+
+## Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Type-check and create production build
+- `npm run preview` - Preview the production build locally
+- `npm run lint` - Run ESLint
+
+## API References and Request Samples
+
+- OpenAPI file: `misc/openapi.json`
+- HTTP request samples:
+  - `misc/http/auth.http`
+  - `misc/http/prediction.http`
+  - `misc/http/user.http`
+  - `misc/http/admin_analytics.http`
+
+These files are useful for backend endpoint testing and understanding payload formats.
+
+## Notes
+
+- Authentication state is stored in `localStorage` (`auth_token`, role/profile fields).
+- Protected pages redirect unauthorized users to the appropriate route.
+- Prediction and analytics endpoints are expected to follow the API contract consumed in `src/lib/api`.
