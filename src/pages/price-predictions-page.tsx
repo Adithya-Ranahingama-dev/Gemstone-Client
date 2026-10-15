@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Check, ChevronsUpDown } from "lucide-react";
@@ -173,6 +173,8 @@ export function PricePredictionsPage() {
   const [isHeightMissing, setIsHeightMissing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [usdToLkrRate, setUsdToLkrRate] = useState<number | null>(null);
+  const [isFetchingRate, setIsFetchingRate] = useState(false);
   const [formErrors, setFormErrors] = useState<PricePredictionFormErrors>({});
 
   const isAuthenticated = Boolean(localStorage.getItem("auth_token"));
@@ -185,6 +187,41 @@ export function PricePredictionsPage() {
     () => (result ? extractPerCaratPrice(result) : null),
     [result],
   );
+
+  useEffect(() => {
+    const fetchRate = async () => {
+      if (predictedPrice === null) return;
+      setIsFetchingRate(true);
+      try {
+        const res = await fetch("https://fxapi.app/api/USD/LKR.json");
+        if (!res.ok) {
+          throw new Error("Failed to fetch exchange rate");
+        }
+        const data = (await res.json()) as Record<string, unknown> | null;
+        const rate = data ? getNumericValue(data, ["rate", "value"]) : null;
+        if (rate === null) {
+          throw new Error("Invalid exchange rate response");
+        }
+        setUsdToLkrRate(rate);
+      } catch {
+        setUsdToLkrRate(null);
+      } finally {
+        setIsFetchingRate(false);
+      }
+    };
+
+    if (result && predictedPrice !== null) {
+      void fetchRate();
+    }
+  }, [result, predictedPrice]);
+
+  function formatLkr(value: number): string {
+    return new Intl.NumberFormat("en-LK", {
+      style: "currency",
+      currency: "LKR",
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -642,6 +679,15 @@ export function PricePredictionsPage() {
                           ? formatUsd(predictedPrice)
                           : "Unavailable"}
                       </p>
+                      {predictedPrice !== null && (
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {usdToLkrRate !== null
+                            ? formatLkr(predictedPrice * usdToLkrRate)
+                            : isFetchingRate
+                              ? "Loading LKR..."
+                              : "LKR unavailable"}
+                        </p>
+                      )}
                     </div>
 
                     <div className="rounded-lg border bg-muted/30 p-4">
@@ -653,6 +699,15 @@ export function PricePredictionsPage() {
                           ? formatUsd(predictedPerCaratPrice)
                           : "Unavailable"}
                       </p>
+                      {predictedPerCaratPrice !== null && (
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {usdToLkrRate !== null
+                            ? formatLkr(predictedPerCaratPrice * usdToLkrRate)
+                            : isFetchingRate
+                              ? "Loading LKR..."
+                              : "LKR unavailable"}
+                        </p>
+                      )}
                     </div>
                   </div>
 
